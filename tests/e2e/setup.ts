@@ -47,8 +47,10 @@ export const E2E_CONFIGURED = Boolean(E2E_URL && E2E_API_ID && E2E_API_KEY);
 // Unique prefix for test-created resources (cleanup-safe, no dots)
 // ---------------------------------------------------------------------------
 
+// Shared by every test file; E2E_PREFIX is unique per file.
+export const E2E_NAME_PREFIX = 'e2e-';
 const hex8 = Math.random().toString(16).slice(2, 10);
-export const E2E_PREFIX = `e2e-${hex8}`;
+export const E2E_PREFIX = `${E2E_NAME_PREFIX}${hex8}`;
 
 export function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

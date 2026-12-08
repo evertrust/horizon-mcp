@@ -20,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   E2E_CONFIGURED,
+  E2E_NAME_PREFIX,
   E2E_PREFIX,
   ToolError,
   callTool,
@@ -688,7 +689,15 @@ describe.skipIf(!E2E_CONFIGURED)('Horizon E2E', () => {
 
     it('get_profile returns profile details', async () => {
       const profiles = await callTool('list_profiles');
-      const items = (profiles['items'] ?? []) as Record<string, unknown>[];
+      // Skip profiles that other test files create and delete in parallel.
+      const items = (
+        (profiles['items'] ?? []) as Record<string, unknown>[]
+      ).filter(
+        (p) =>
+          !String(p['name'] ?? p['identifier'] ?? '').startsWith(
+            E2E_NAME_PREFIX,
+          ),
+      );
       if (items.length === 0) {
         console.log('SKIP: No profiles configured on this instance');
         return;

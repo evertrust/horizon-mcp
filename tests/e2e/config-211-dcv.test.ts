@@ -34,11 +34,14 @@ describe.skipIf(!E2E_CONFIGURED)('Horizon 2.11 DCV provider E2E', () => {
     const providers = await getHorizonClient().get<
       Array<Record<string, unknown>>
     >('/api/v1/dcv/providers');
-    const credentials = providers.find(
-      (provider) =>
-        provider['type'] === 'gs_mssl' &&
-        typeof provider['credentials'] === 'string',
-    )?.['credentials'];
+    // An empty list comes back as {}, not [].
+    const credentials = Array.isArray(providers)
+      ? providers.find(
+          (provider) =>
+            provider['type'] === 'gs_mssl' &&
+            typeof provider['credentials'] === 'string',
+        )?.['credentials']
+      : undefined;
     if (!credentials) ctx.skip();
 
     const result = await callTool('create_dcv_provider', {
