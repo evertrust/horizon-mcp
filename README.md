@@ -26,7 +26,7 @@ Tool counts per domain:
 
 | Domain            | Tools | Highlights                                                            |
 | ----------------- | ----: | --------------------------------------------------------------------- |
-| Configuration     |   134 | CA / profile / RBAC / DCV / EAB policy / connector / policy CRUD (Horizon 2.8-2.11)|
+| Configuration     |   134 | CA / profile / RBAC / DCV / EAB policy / connector / policy CRUD (Horizon 2.8-2.12)|
 | Assist            |    21 | `whoami`, grading, HQL validators, crypto decoders, simulators        |
 | Lifecycle         |    25 | search/aggregate certs, requests, events, enroll, approve, revoke, DCV runs |
 | ACME              |    13 | ACME accounts, orders, and External Account Bindings (Horizon 2.11+)  |
@@ -45,7 +45,7 @@ Full per-tool table with safety tiers in [docs/tools-reference.md](docs/tools-re
 ## Prerequisites
 
 - [Bun](https://bun.sh/) 1.x+ (recommended) or Node.js >= 24.10
-- An Evertrust Horizon instance (tested on 2.10 and 2.11, expected to work on 2.8 and 2.9)
+- An Evertrust Horizon instance (tested on 2.10, 2.11 and 2.12, expected to work on 2.8 and 2.9)
 - API credentials or a client certificate for that instance
 
 ## Install
@@ -117,7 +117,7 @@ In stdio mode, configure exactly one complete authentication method: API key, se
 | `HORIZON_TIMEOUT`              | No                | `30`                 | HTTP request timeout in seconds for standard API calls.                                      |
 | `HORIZON_EXPORT_TIMEOUT`       | No                | `120`                | Timeout in seconds for CSV exports and other long-running endpoints.                         |
 | `HORIZON_LOG_LEVEL`            | No                | `INFO`               | One of `DEBUG`, `INFO`, `WARNING`, `ERROR`.                                                  |
-| `HORIZON_TESTED_VERSIONS`      | No                | `2.10,2.11`          | Comma-separated list of Horizon versions known to fully work with this build.                |
+| `HORIZON_TESTED_VERSIONS`      | No                | `2.10,2.11,2.12`     | Comma-separated list of Horizon versions known to fully work with this build.                |
 | `HORIZON_WARN_VERSIONS`        | No                | `2.8,2.9`            | Comma-separated list of versions that are likely to work but emit a warning.                 |
 | `HORIZON_ENABLED_TOOLSETS`     | No                | (all)                | Comma-separated list of tool domains to register, trimming the context cost of the full tool set. Valid names: `lifecycle`, `profiles`, `dashboards`, `discovery`, `datasources`, `reports`, `triggers`, `docs`, `assist`, `config`, `acme`. Unset registers every toolset; an unknown name fails startup. |
 | `HORIZON_READ_ONLY`            | No                | `false`              | Set to `true` or `1` to register only read-only tools; every mutating tool (create/update/delete/submit/...) is skipped at startup. |
