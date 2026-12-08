@@ -1,3 +1,9 @@
+## [2.2.0](https://github.com/evertrust/horizon-mcp/compare/v2.1.2...v2.2.0) (2026-12-08)
+
+### Features
+
+* support horizon 2.12 connectors ([#37](https://github.com/evertrust/horizon-mcp/issues/37)) ([2f2b927](https://github.com/evertrust/horizon-mcp/commit/2f2b927ebeb525e02d2633fc03e7772c70102868))
+
 ## [2.1.2](https://github.com/evertrust/horizon-mcp/compare/v2.1.1...v2.1.2) (2026-10-12)
 
 ### Bug Fixes
