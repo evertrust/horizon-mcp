@@ -21,7 +21,7 @@ import {
   E2E_PREFIX,
   callTool,
   getHorizonClient,
-  isHorizon211OrLater,
+  isHorizonAtLeast,
   setupE2EStack,
 } from './setup.js';
 
@@ -109,7 +109,7 @@ describe.skipIf(!E2E_CONFIGURED)(
     const createdCreds: string[] = [];
 
     beforeAll(async () => {
-      is211 = await isHorizon211OrLater();
+      is211 = await isHorizonAtLeast(2, 11);
       if (!is211) {
         console.warn(
           '[config-211-types] Skipping live legs: the instance is older than Horizon 2.11.',
@@ -231,9 +231,13 @@ describe.skipIf(!E2E_CONFIGURED)(
       const providers = await getHorizonClient().get<
         Array<Record<string, unknown>>
       >('/api/v1/dcv/providers');
-      const credentials = providers.find(
-        (p) => p['type'] === 'gs_mssl' && typeof p['credentials'] === 'string',
-      )?.['credentials'];
+      // An empty list comes back as {}, not [].
+      const credentials = Array.isArray(providers)
+        ? providers.find(
+            (p) =>
+              p['type'] === 'gs_mssl' && typeof p['credentials'] === 'string',
+          )?.['credentials']
+        : undefined;
       if (!credentials) ctx.skip();
 
       const name = `${E2E_PREFIX}-dcv-sectigo`;

@@ -389,7 +389,7 @@ describe('loadSettings', () => {
       expect(settings.timeout).toBe(30);
       expect(settings.exportTimeout).toBe(120);
       expect(settings.logLevel).toBe('INFO');
-      expect(settings.testedVersions).toEqual(['2.10', '2.11']);
+      expect(settings.testedVersions).toEqual(['2.10', '2.11', '2.12']);
       expect(settings.warnVersions).toEqual(['2.8', '2.9']);
       expect(settings.clientCert).toBe('');
       expect(settings.clientKey).toBe('');
@@ -410,10 +410,10 @@ describe('loadSettings', () => {
 
     it('parses configured tested versions as a trimmed comma list', () => {
       const settings = loadSettings({
-        HORIZON_TESTED_VERSIONS: '2.10, 2.11, ,',
+        HORIZON_TESTED_VERSIONS: '2.10, 2.11, 2.12, ,',
       });
 
-      expect(settings.testedVersions).toEqual(['2.10', '2.11']);
+      expect(settings.testedVersions).toEqual(['2.10', '2.11', '2.12']);
     });
 
     it('parses configured warning versions as a comma list', () => {

@@ -22,7 +22,7 @@ PKI engineers, platform teams, and security operators can issue, renew, and revo
 
 ## Why knowledge-first?
 
-Horizon MCP ships both the tools and the domain knowledge to use them. The catalog holds **125 knowledge URIs**: **19 core knowledge guides**, **4 integration playbooks**, and **102 generated section resources**.
+Horizon MCP ships both the tools and the domain knowledge to use them. The catalog holds **128 knowledge URIs**: **19 core knowledge guides**, **4 integration playbooks**, and **105 generated section resources**.
 
 These resources explain Horizon concepts and help a client pick the right tool. A client can read them before it selects a tool or builds a payload.
 
@@ -31,7 +31,7 @@ The server does not preload these resources and cannot guarantee that a client r
 ## Features
 
 - **241 tools across 13 domains**, each with a safety tier (`read-only`, `mutating-safe`, `mutating-destructive`).
-- **Knowledge catalog**: 125 registered topic URIs: 19 core guides, 4 curated playbooks, and 102 generated section resources.
+- **Knowledge catalog**: 128 registered topic URIs: 19 core guides, 4 curated playbooks, and 105 generated section resources.
 - **Three HTTP authentication methods**: Horizon API key, TLS client certificate, and JWKS service-account JWT. The allowlist can turn on more than one method.
 - **Service JWT renewal**: The server can use OAuth `client_credentials` to fetch and renew a short-lived stdio or HTTP caller JWT.
 - **HQL helpers**: validators and natural-language translators for HCQL (certificates), HRQL (requests), HEQL (events), and HDQL (discovery events). On Horizon 2.11+, `validate_hql` also accepts HAQL (ACME accounts) and HEABQL (ACME External Account Bindings).
@@ -64,7 +64,7 @@ The full per-tool table with safety tiers is in [docs/tools-reference.md](docs/t
 ## Prerequisites
 
 - [Bun](https://bun.sh/) 1.x+ (recommended) or Node.js >= 24.10
-- An Evertrust Horizon instance (tested on 2.10 and 2.11, expected to work on 2.8 and 2.9)
+- An Evertrust Horizon instance (tested on 2.10, 2.11 and 2.12, expected to work on 2.8 and 2.9)
 - API credentials, a service-account JWT, or a client certificate for that instance
 - An MCP client that supports protocol revision **2026-07-28**. Version 3.0.0 serves that revision only.
   Before you upgrade, check [docs/client-setup.md](docs/client-setup.md#client-compatibility). If your client is older, stay on 2.x.
@@ -143,7 +143,7 @@ request. See [Authentication methods](#authentication-methods).
 | `HORIZON_TIMEOUT`                 | No              | `30`                | HTTP request timeout in seconds for standard API calls.                                                                                                                                                                                                                                                                                                                              |
 | `HORIZON_EXPORT_TIMEOUT`          | No              | `120`               | Timeout in seconds for CSV exports and other long-running endpoints.                                                                                                                                                                                                                                                                                                                 |
 | `HORIZON_LOG_LEVEL`               | No              | `INFO`              | One of `DEBUG`, `INFO`, `WARNING`, `ERROR`.                                                                                                                                                                                                                                                                                                                                          |
-| `HORIZON_TESTED_VERSIONS`         | No              | `2.10,2.11`         | Comma-separated list of Horizon versions known to fully work with this build.                                                                                                                                                                                                                                                                                                        |
+| `HORIZON_TESTED_VERSIONS`         | No              | `2.10,2.11,2.12`    | Comma-separated list of Horizon versions known to fully work with this build.                                                                                                                                                                                                                                                                                                        |
 | `HORIZON_WARN_VERSIONS`           | No              | `2.8,2.9`           | Comma-separated list of versions that probably work. The server logs a warning when it connects to one of them.                                                                                                                                                                                                                                                                      |
 | `HORIZON_ENABLED_TOOLSETS`        | No              | (all)               | Comma-separated list of tool domains to register. A shorter list cuts the context cost of the full tool set. Valid names: `lifecycle`, `profiles`, `dashboards`, `discovery`, `datasources`, `reports`, `triggers`, `acme`, `docs`, `assist`, `config`. If you leave it unset, the server registers every toolset. An unknown name stops startup. See the mapping to the domain table below. |
 | `HORIZON_READ_ONLY`               | No              | `false`             | Set to `true` or `1` to register only the read-only tools. The server then skips every mutating tool (create/update/delete/submit/...) at startup.                                                                                                                                                                                                                                   |
@@ -554,7 +554,7 @@ See [docs/development.md](docs/development.md) for the documentation language ru
 | 2.9                | Expected to work (in `HORIZON_WARN_VERSIONS`) |
 | All other versions | Untested. Use with care                       |
 
-You can configure both version lists. By default, the server treats versions 2.10 and 2.11 as tested, and versions 2.8 and 2.9 as warning versions.
+You can configure both version lists. By default, the server treats versions 2.10, 2.11 and 2.12 as tested, and versions 2.8 and 2.9 as warning versions.
 
 ## What is not supported
 
@@ -602,7 +602,7 @@ Use one-line conventional commit messages with the `type: description` format.
 | [Authentication](docs/authentication.md)           | Supported credential types with environment variable reference      |
 | [Client setup](docs/client-setup.md)               | Claude Desktop, Claude Code, Cursor, Codex, OpenCode, MCP Inspector |
 | [Tool reference](docs/tools-reference.md)          | All 241 tools by domain with safety tiers                           |
-| [Knowledge resources](docs/knowledge-resources.md) | 125 registered URIs: 19 core guides, 4 playbooks, 102 sections      |
+| [Knowledge resources](docs/knowledge-resources.md) | 128 registered URIs: 19 core guides, 4 playbooks, 105 sections      |
 | [Development](docs/development.md)                 | Dev setup, CI gates, tests, linting                                 |
 
 ## License
