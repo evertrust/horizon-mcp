@@ -14,11 +14,13 @@ PKI engineers, platform teams, and security operators can issue, renew, and revo
 > **Version 3.0.0 and above requires MCP protocol revision `2026-07-28`.**
 >
 > If your MCP client does not support `2026-07-28` yet, stay on the **2.x.y** release line, which supports MCP `2025-11-25`.
+>
+> The 2.x.y line is in maintenance mode. It gets security fixes, dependency updates and bug fixes, but no support for Horizon versions after 2.12. New Horizon versions are added to 3.x only.
 
-| Server version | MCP protocol revision |
-| -------------- | --------------------- |
-| 3.0.0 and above | `2026-07-28` |
-| 2.x.y | `2025-11-25` |
+| Server version | MCP protocol revision | Horizon versions with full support |
+| -------------- | --------------------- | ---------------------------------- |
+| 3.0.0 and above | `2026-07-28` | 2.10 to 2.12, and new versions as they ship |
+| 2.x.y (maintenance) | `2025-11-25` | Up to 2.12 |
 
 ## Why knowledge-first?
 
