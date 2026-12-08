@@ -18,6 +18,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import {
   E2E_CONFIGURED,
+  E2E_NAME_PREFIX,
   E2E_PREFIX,
   ToolError,
   callTool,
@@ -236,6 +237,8 @@ describe.skipIf(!E2E_CONFIGURED)(
 
         const bySubtype = new Map<string, Example>();
         for (const it of items) {
+          // Skip objects that other test files create and delete in parallel.
+          if (String(it['name'] ?? '').startsWith(E2E_NAME_PREFIX)) continue;
           const sub = String(it[spec.discriminator] ?? '?');
           if (!bySubtype.has(sub)) bySubtype.set(sub, it);
         }

@@ -231,9 +231,13 @@ describe.skipIf(!E2E_CONFIGURED)(
       const providers = await getHorizonClient().get<
         Array<Record<string, unknown>>
       >('/api/v1/dcv/providers');
-      const credentials = providers.find(
-        (p) => p['type'] === 'gs_mssl' && typeof p['credentials'] === 'string',
-      )?.['credentials'];
+      // An empty list comes back as {}, not [].
+      const credentials = Array.isArray(providers)
+        ? providers.find(
+            (p) =>
+              p['type'] === 'gs_mssl' && typeof p['credentials'] === 'string',
+          )?.['credentials']
+        : undefined;
       if (!credentials) ctx.skip();
 
       const name = `${E2E_PREFIX}-dcv-sectigo`;
