@@ -11,16 +11,18 @@ The server lets a supported MCP client operate Horizon: Claude Desktop, Claude C
 PKI engineers, platform teams, and security operators can issue, renew, and revoke certificates from an integrated development environment or a chat interface. They can also search Horizon data, manage discovery, decode cryptographic data, and read the product documentation.
 
 > [!IMPORTANT]
-> **Version 3.0.0 and above requires MCP protocol revision `2026-07-28`.**
+> **Version 3.3.0 and above serves MCP protocol revisions `2026-07-28` and `2025-11-25`.**
 >
-> If your MCP client does not support `2026-07-28` yet, stay on the **2.x.y** release line, which supports MCP `2025-11-25`.
+> Versions 3.0.0 to 3.2.x serve `2026-07-28` only. If your MCP client does not support `2026-07-28` yet, use version 3.3.0 or above.
 >
 > The 2.x.y line is in maintenance mode. It gets security fixes, dependency updates and bug fixes, but no support for Horizon versions after 2.12. New Horizon versions are added to 3.x only.
 
-| Server version | MCP protocol revision | Horizon versions with full support |
-| -------------- | --------------------- | ---------------------------------- |
-| 3.0.0 and above | `2026-07-28` | 2.10 to 2.12, and new versions as they ship |
-| 2.x.y (maintenance) | `2025-11-25` | Up to 2.12 |
+| Server version      | MCP protocol revisions        | Horizon versions with full support          |
+| ------------------- | ----------------------------- | ------------------------------------------- |
+| 3.3.0 and above     | `2026-07-28` and `2025-11-25` | 2.10 to 2.12, and new versions as they ship |
+| 2.x.y (maintenance) | `2025-11-25` and earlier      | Up to 2.12                                  |
+
+The tested revisions are `2026-07-28` and `2025-11-25`. Clients for older revisions, such as `2025-06-18`, can also connect.
 
 ## Why knowledge-first?
 
@@ -68,8 +70,8 @@ The full per-tool table with safety tiers is in [docs/tools-reference.md](docs/t
 - [Bun](https://bun.sh/) 1.x+ (recommended) or Node.js >= 24.10
 - An Evertrust Horizon instance (tested on 2.10, 2.11 and 2.12, expected to work on 2.8 and 2.9)
 - API credentials, a service-account JWT, or a client certificate for that instance
-- An MCP client that supports protocol revision **2026-07-28**. Version 3.0.0 serves that revision only.
-  Before you upgrade, check [docs/client-setup.md](docs/client-setup.md#client-compatibility). If your client is older, stay on 2.x.
+- An MCP client that supports protocol revision **2026-07-28** or **2025-11-25**. Older revisions can also connect, but are not tested. Versions 3.0.0 to 3.2.x serve 2026-07-28 only.
+  See [docs/client-setup.md](docs/client-setup.md#client-compatibility) for what each revision gives your client.
 
 ## Install
 

@@ -22,10 +22,14 @@ import {
   envelope,
   headers,
   bothHarnesses as runBothHarnesses,
+  sseMessage,
 } from './support/mcp-harness.js';
 
 /** A knowledge resource that is always registered. */
 const KNOWN_URI = 'horizon://knowledge/architecture';
+
+/** 2025-era serving requires both media types in Accept. */
+const LEGACY_ACCEPT = 'application/json, text/event-stream';
 
 let harnesses: Awaited<ReturnType<typeof createHarnesses>> = [];
 
@@ -140,19 +144,21 @@ describe('_meta envelope validation', () => {
     });
   }, 30000);
 
-  it('rejects a request naming no protocol version at all', async () => {
+  it('routes a request naming no protocol version to 2025-era serving', async () => {
     await bothHarnesses(async (send) => {
       const r = await send({
         body: { jsonrpc: '2.0', id: 1, method: 'server/discover' },
+        accept: LEGACY_ACCEPT,
       });
-      expect(r.status).toBe(400);
-      expect(r.json.error.code).toBe(-32022);
-      expect(r.json.error.data.supported).toEqual([V]);
+      // server/discover is not a 2025-era method, so the 2025 path answers
+      // method-not-found inside a 200 event stream.
+      expect(r.status).toBe(200);
+      expect(sseMessage(r.text).error.code).toBe(-32601);
     });
   }, 30000);
 });
 
-describe('version negotiation is modern-only', () => {
+describe('the per-request envelope accepts 2026-07-28 only', () => {
   for (const old of ['2025-11-25', '2025-06-18']) {
     it(`rejects ${old} with -32022 listing what is supported`, async () => {
       await bothHarnesses(async (send) => {
@@ -168,7 +174,7 @@ describe('version negotiation is modern-only', () => {
     }, 30000);
   }
 
-  it('rejects the removed initialize handshake', async () => {
+  it('serves the 2025-11-25 initialize handshake without a session', async () => {
     await bothHarnesses(async (send) => {
       const r = await send({
         body: {
@@ -181,11 +187,11 @@ describe('version negotiation is modern-only', () => {
             clientInfo: { name: 'legacy', version: '1' },
           },
         },
+        accept: LEGACY_ACCEPT,
       });
-      // Rejected on the version, not on the method: a 2025 client never gets
-      // far enough for `initialize` to be reported as unknown.
-      expect(r.status).toBe(400);
-      expect(r.json.error.code).toBe(-32022);
+      expect(r.status).toBe(200);
+      expect(r.headers.get('mcp-session-id')).toBeNull();
+      expect(sseMessage(r.text).result.protocolVersion).toBe('2025-11-25');
     });
   }, 30000);
 });
@@ -353,15 +359,17 @@ describe('transport', () => {
     });
   }, 30000);
 
-  it('answers -32700 to malformed JSON', async () => {
-    await bothHarnesses(async (send) => {
-      const r = await send({
-        body: '{not json',
-        headers: headers('tools/list'),
-      });
-      expect(r.status).toBe(400);
-      expect(r.json.error.code).toBe(-32700);
+  it('answers -32700 to malformed JSON from a 2026-07-28 client', async () => {
+    // Production only: the Express body parser answers before the SDK. The
+    // bare SDK handler has no envelope claim to read in an unparseable body,
+    // so it routes the body to 2025-era serving, which checks Accept first.
+    const express = harnesses.find((h) => h.name === 'express')!;
+    const r = await express.send({
+      body: '{not json',
+      headers: headers('tools/list'),
     });
+    expect(r.status).toBe(400);
+    expect(r.json.error.code).toBe(-32700);
   }, 30000);
 
   it('rejects a JSON-RPC batch', async () => {

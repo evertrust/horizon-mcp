@@ -102,27 +102,26 @@ export async function startApiKeyServer(
   return { base: `http://127.0.0.1:${handle.port}/mcp`, handle };
 }
 
-export function openListenStream(
+/** A 2026-07-28 request with matching headers and per-request envelope. */
+export function modernPost(
   base: string,
-  signal: AbortSignal,
-  id: number,
+  message: { id: number; method: string; params?: Record<string, unknown> },
+  headers: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<Response> {
   return fetch(base, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Accept: 'text/event-stream',
-      'X-API-ID': 'alice',
-      'X-API-KEY': 'k',
       'MCP-Protocol-Version': '2026-07-28',
-      'Mcp-Method': 'subscriptions/listen',
+      'Mcp-Method': message.method,
+      ...headers,
     },
     body: JSON.stringify({
       jsonrpc: '2.0',
-      id,
-      method: 'subscriptions/listen',
+      ...message,
       params: {
-        notifications: { toolsListChanged: true },
+        ...message.params,
         _meta: {
           'io.modelcontextprotocol/protocolVersion': '2026-07-28',
           'io.modelcontextprotocol/clientCapabilities': {},
@@ -133,7 +132,33 @@ export function openListenStream(
   });
 }
 
-export function makeClient(base: string, apiId?: string, apiKey?: string) {
+export function openListenStream(
+  base: string,
+  signal: AbortSignal,
+  id: number,
+): Promise<Response> {
+  return modernPost(
+    base,
+    {
+      id,
+      method: 'subscriptions/listen',
+      params: { notifications: { toolsListChanged: true } },
+    },
+    { Accept: 'text/event-stream', 'X-API-ID': 'alice', 'X-API-KEY': 'k' },
+    signal,
+  );
+}
+
+type NegotiationMode = NonNullable<
+  NonNullable<ConstructorParameters<typeof Client>[1]>['versionNegotiation']
+>['mode'];
+
+export function makeClient(
+  base: string,
+  apiId?: string,
+  apiKey?: string,
+  mode: NegotiationMode = { pin: '2026-07-28' },
+) {
   const headers: Record<string, string> = {};
   if (apiId) headers['X-API-ID'] = apiId;
   if (apiKey) headers['X-API-KEY'] = apiKey;
@@ -142,7 +167,7 @@ export function makeClient(base: string, apiId?: string, apiKey?: string) {
   });
   const client = new Client(
     { name: 'itest', version: '0.0.0' },
-    { versionNegotiation: { mode: { pin: '2026-07-28' } } },
+    { versionNegotiation: { mode } },
   );
   return { client, transport };
 }
