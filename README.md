@@ -7,9 +7,9 @@
 An [MCP](https://modelcontextprotocol.io/) server for [Evertrust Horizon](https://www.evertrust.fr/) - a Certificate Lifecycle Management (CLM) platform. It lets MCP-compatible LLM clients (Claude Desktop, Claude Code, Cursor, Codex, OpenCode) drive certificate issuance, renewal and revocation, run HQL searches over certificates/requests/events, manage discovery campaigns and external datasources, decode X.509/CSR/CRL/OCSP/TSA payloads, and look up Evertrust's official product documentation through natural language. It is aimed at PKI engineers, platform teams and security operators who want to operate Horizon without leaving their IDE or chat client.
 
 > [!IMPORTANT]
-> **The 2.x line is in maintenance mode.** It supports MCP protocol revision `2025-11-25` and Horizon versions up to 2.12. It gets security fixes, dependency updates and bug fixes. Support for Horizon versions after 2.12 is added to version 3.x only.
+> **The 2.x line reached end of life.** It gets no more fixes, and it supports Horizon versions up to 2.12 only.
 >
-> Version 3.3.0 and later also serve clients that use MCP revision `2025-11-25`, so you can move to 3.x with your current client.
+> Move to version 3.3.0 or above. It serves MCP revisions `2026-07-28` and `2025-11-25`, so it works with your current MCP client.
 
 ## Why knowledge-first?
 
