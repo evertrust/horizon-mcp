@@ -9,7 +9,7 @@ An [MCP](https://modelcontextprotocol.io/) server for [Evertrust Horizon](https:
 > [!IMPORTANT]
 > **The 2.x line is in maintenance mode.** It supports MCP protocol revision `2025-11-25` and Horizon versions up to 2.12. It gets security fixes, dependency updates and bug fixes. Support for Horizon versions after 2.12 is added to version 3.x only.
 >
-> Version 3.x requires MCP protocol revision `2026-07-28`. Move to 3.x when your MCP client supports that revision.
+> Version 3.3.0 and later also serve clients that use MCP revision `2025-11-25`, so you can move to 3.x with your current client.
 
 ## Why knowledge-first?
 
