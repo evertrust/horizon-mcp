@@ -1,3 +1,9 @@
+## [3.3.0](https://github.com/evertrust/horizon-mcp/compare/v3.2.0...v3.3.0) (2026-12-10)
+
+### Features
+
+* serve mcp revision 2025-11-25 clients alongside 2026-07-28 ([#38](https://github.com/evertrust/horizon-mcp/issues/38)) ([43daf26](https://github.com/evertrust/horizon-mcp/commit/43daf269c1a59e036fe07948839ee5437009cd50))
+
 ## [3.2.0](https://github.com/evertrust/horizon-mcp/compare/v3.1.3...v3.2.0) (2026-12-08)
 
 ### Features
