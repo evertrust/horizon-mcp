@@ -15,12 +15,12 @@ PKI engineers, platform teams, and security operators can issue, renew, and revo
 >
 > Versions 3.0.0 to 3.2.x serve `2026-07-28` only. If your MCP client does not support `2026-07-28` yet, use version 3.3.0 or above.
 >
-> The 2.x.y line is in maintenance mode. It gets security fixes, dependency updates and bug fixes, but no support for Horizon versions after 2.12. New Horizon versions are added to 3.x only.
+> The 2.x.y line reached end of life with version 3.3.0. It gets no more fixes. Move to version 3.3.0 or above: it works with the same MCP clients.
 
 | Server version      | MCP protocol revisions        | Horizon versions with full support          |
 | ------------------- | ----------------------------- | ------------------------------------------- |
 | 3.3.0 and above     | `2026-07-28` and `2025-11-25` | 2.10 to 2.12, and new versions as they ship |
-| 2.x.y (maintenance) | `2025-11-25` and earlier      | Up to 2.12                                  |
+| 2.x.y (end of life) | `2025-11-25` and earlier      | Up to 2.12                                  |
 
 The tested revisions are `2026-07-28` and `2025-11-25`. Clients for older revisions, such as `2025-06-18`, can also connect.
 

@@ -10,7 +10,7 @@ Horizon MCP 3.3.0 and above serves MCP protocol revisions **2026-07-28** and **2
 | ----------------- | ----------------------------- | ------------------------------------------- |
 | 3.3.0 and above   | `2026-07-28` and `2025-11-25` | Clients for either revision                 |
 | 3.0.0 to 3.2.x    | `2026-07-28` only             | Clients updated for revision 2026-07-28     |
-| 2.x (maintenance) | `2025-11-25` and earlier      | Clients released before revision 2026-07-28 |
+| 2.x (end of life) | `2025-11-25` and earlier      | Clients released before revision 2026-07-28 |
 
 Clients for older revisions, such as 2025-06-18, can also connect, but only 2025-11-25 is tested.
 
