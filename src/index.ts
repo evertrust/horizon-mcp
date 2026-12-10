@@ -41,10 +41,10 @@ async function runStdio(settings: HorizonSettings): Promise<void> {
     warnVersions: settings.warnVersions,
   });
 
-  // Modern-only: a 2025-era opening is answered with the
-  // unsupported-protocol-version error naming the revision this server speaks,
-  // and the connection stays open for a modern opening. `serveStdio` pins one
-  // instance per connection, so the factory runs once here.
+  // Both eras: a 2026-07-28 opening and a 2025-era `initialize` opening are
+  // served, and the connection stays on the era it settles on. `serveStdio`
+  // pins one instance per connection, plus one for a `server/discover` probe
+  // that is discarded when the client falls back to `initialize`.
   const handle = serveStdio(
     () =>
       createSessionServer(client, {
@@ -52,7 +52,7 @@ async function runStdio(settings: HorizonSettings): Promise<void> {
         readOnly: settings.readOnly,
       }),
     {
-      legacy: 'reject',
+      legacy: 'serve',
       onerror: (err) => logger.error(`stdio transport error: ${err}`),
     },
   );

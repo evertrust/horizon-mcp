@@ -32,7 +32,9 @@ export function isOriginAllowed(
 export function allowedRequestHeaders(config: HttpConfig): string[] {
   // MCP 2026-07-28 removed sessions and SSE resumability, so Mcp-Session-Id
   // and Last-Event-ID are gone. Mcp-Method and Mcp-Name are new and required:
-  // the server validates them against the request body.
+  // the server validates them against the request body. 2025-11-25 clients
+  // need nothing more: the stateless 2025 serving issues no session id and
+  // GET is answered with 405.
   const base = [
     'Content-Type',
     'Accept',

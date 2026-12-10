@@ -66,6 +66,40 @@ function headerStr(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
+/**
+ * Only one parsed JSON-RPC message reaches admission.
+ *
+ * When express.json() skips a body (a Content-Type it does not take as JSON),
+ * the SDK reads the raw stream itself, past the body size limit, so such a
+ * request is refused here. Neither 2026-07-28 nor 2025-11-25 has JSON-RPC
+ * batches, but the SDK's 2025-era serving still runs one: one admitted request
+ * must not fan out into many Horizon calls past the rate limit and concurrency
+ * caps.
+ */
+function bodyGate(req: Request, res: Response, next: NextFunction): void {
+  if (req.body === undefined) {
+    res
+      .status(415)
+      .json(
+        jsonRpcErrorBody(
+          null,
+          -32600,
+          'expected a JSON body with Content-Type application/json',
+        ),
+      );
+    return;
+  }
+  if (Array.isArray(req.body)) {
+    res
+      .status(400)
+      .json(
+        jsonRpcErrorBody(null, -32600, 'JSON-RPC batches are not supported'),
+      );
+    return;
+  }
+  next();
+}
+
 function once(fn: () => void): () => void {
   let done = false;
   return () => {
@@ -225,9 +259,10 @@ export async function startHttpServer(
     },
     {
       keepAliveMs: settings.sseKeepAlive * 1000,
-      // Modern-only: 2025-era requests are answered with the
-      // unsupported-protocol-version error naming the revisions we serve.
-      legacy: 'reject',
+      // 2025-era requests (no per-request _meta envelope) are served by a
+      // fresh stateless instance from the same factory. They pass the same
+      // admission as 2026-07-28 requests. The SDK issues no session id.
+      legacy: 'stateless',
       onerror: (err) => logger.error(`MCP handler error: ${err}`),
     },
   );
@@ -246,11 +281,12 @@ export async function startHttpServer(
     res: Response,
   ): Promise<{ entry: CredentialEntry; release: () => void } | undefined> {
     const id = firstId(req.body);
-    // The MCP SDK validates Mcp-Method against the request body later in the
-    // pipeline. A false listen header cannot smuggle a tool call into this
-    // budget; SDK-side validation rejects the mismatch with error -32020.
+    // The header and the body must both name subscriptions/listen. 2025-era
+    // serving never checks Mcp-Method, so the header alone could move a tool
+    // call into the listen budget.
     const isListen =
-      headerStr(req.headers['mcp-method']) === 'subscriptions/listen';
+      headerStr(req.headers['mcp-method']) === 'subscriptions/listen' &&
+      req.body?.method === 'subscriptions/listen';
 
     let material: CredentialMaterial;
     try {
@@ -393,10 +429,10 @@ export async function startHttpServer(
 
   const methodGate = (req: Request, res: Response, next: NextFunction) => {
     if (req.method !== 'POST') {
-      // The 2025 session operations (GET SSE stream, DELETE teardown) are gone;
-      // the modern endpoint accepts POST only. Answered here so probes never
-      // reach body parsing or credential extraction, with the Allow header RFC
-      // 9110 requires on a 405.
+      // POST only, for both eras. 2026-07-28 has no GET or DELETE, and the
+      // stateless 2025-era serving has no session to stream on or tear down.
+      // Answered here so probes never reach body parsing or credential
+      // extraction, with the Allow header RFC 9110 requires on a 405.
       res.setHeader('Allow', 'POST');
       sendError(res, 405, null, 'method not allowed');
       return;
@@ -412,15 +448,16 @@ export async function startHttpServer(
     hostOriginGuard,
     methodGate,
     jsonParser,
+    bodyGate,
     async (req: Request, res: Response) => {
       let release: (() => void) | undefined;
       try {
         // SDK 2.0.0 lenience compensation: a request that claims a modern
         // protocol version in its _meta but omits the MCP-Protocol-Version
         // header is accepted by the SDK, contra the transport spec's Server
-        // Validation. Reject it here. Requests making no modern claim fall
-        // through so `legacy: 'reject'` keeps answering -32022 with the
-        // supported-versions list.
+        // Validation. Reject it here. Requests making no modern claim are
+        // 2025-era traffic and fall through to the SDK's stateless legacy
+        // serving.
         const claim =
           req.body?.params?._meta?.['io.modelcontextprotocol/protocolVersion'];
         if (

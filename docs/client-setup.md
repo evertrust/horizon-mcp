@@ -1,23 +1,32 @@
 # Client setup
 
-Connect your large language model (LLM) client to Horizon MCP. Read [Client compatibility](#client-compatibility) first, because the server needs a client that speaks MCP revision 2026-07-28.
+Connect your large language model (LLM) client to Horizon MCP. Read [Client compatibility](#client-compatibility) first to know which MCP protocol revisions the server serves.
 
 ## Client compatibility
 
-Horizon MCP 3.0.0 serves MCP protocol revision **2026-07-28** and nothing else. Revision 2026-07-28 removed the `initialize` handshake and protocol sessions, so a client built for an earlier revision cannot negotiate with it.
+Horizon MCP 3.3.0 and above serves MCP protocol revisions **2026-07-28** and **2025-11-25**. The server selects the revision from the messages of the client. You do not configure it. Versions 3.0.0 to 3.2.x serve 2026-07-28 only.
 
-| Server version | Protocol revision served | Works with                                  |
-| -------------- | ------------------------ | ------------------------------------------- |
-| 3.x            | `2026-07-28` only        | Clients updated for revision 2026-07-28     |
-| 2.x            | `2025-11-25` and earlier | Clients released before revision 2026-07-28 |
+| Server version    | Protocol revisions served     | Works with                                  |
+| ----------------- | ----------------------------- | ------------------------------------------- |
+| 3.3.0 and above   | `2026-07-28` and `2025-11-25` | Clients for either revision                 |
+| 3.0.0 to 3.2.x    | `2026-07-28` only             | Clients updated for revision 2026-07-28     |
+| 2.x (end of life) | `2025-11-25` and earlier      | Clients released before revision 2026-07-28 |
 
-Revision 2026-07-28 is recent, and clients adopt it on their own schedules. Check your client's release notes for the protocol revision it speaks. **If your client has not adopted it yet, stay on horizon-mcp 2.x.** Both lines talk to the same Horizon instance, so you can move when your client is ready.
+Clients for older revisions, such as 2025-06-18, can also connect, but only 2025-11-25 is tested.
 
-### Check your client before upgrading
+A client that speaks 2025-11-25 gets the same tools, knowledge resources and server instructions. It does not get the features that are new in 2026-07-28, such as the caching hints (`ttlMs` and `cacheScope`) on list and read results.
 
-An older client fails at connection time. It reports an "unsupported protocol version" error that names `2026-07-28`. That message is the symptom to look for. Horizon itself works normally when this happens.
+Over HTTP, the server answers each 2025-11-25 request on its own:
 
-To check the revision that a running HTTP deployment serves, ask the deployment directly:
+- The server does not issue a session ID, and it has no session features.
+- A `GET` request for a server-to-client stream gets a `405` response.
+- The client sends its credential on every request. The same authentication, rate limits and concurrency limits apply as for 2026-07-28 requests.
+
+### Check the revision in use
+
+Versions 3.0.0 to 3.2.x reject an older client at connection time with an "Unsupported protocol version" error. The error names the revision of the client, and its data lists `2026-07-28` as the supported revision. If you see this error, upgrade the server to 3.3.0 or above. Horizon itself works normally when this happens.
+
+To check that a running HTTP deployment serves 2026-07-28, ask the deployment directly:
 
 ```bash
 curl -s -X POST https://mcp.example.com/mcp \
@@ -32,9 +41,23 @@ curl -s -X POST https://mcp.example.com/mcp \
 
 The `Mcp-Method` header names the method for the transport. Send it with the same value as the body `method`. The server rejects a mismatch. The probe also needs a valid credential, because the server authenticates every request.
 
-A healthy server returns its capabilities and instructions. If a request names any other revision, the server answers with an error that lists the revisions it does support.
+A healthy server returns its capabilities and instructions. If the `_meta` envelope names any other revision, the server answers with an error that lists the envelope revisions it supports.
 
 If the body sets `params._meta["io.modelcontextprotocol/protocolVersion"]` to a string but omits the `MCP-Protocol-Version` header, the server returns `400` with JSON-RPC error code `-32020`. The error says that the body claims a protocol version but the required header is absent. The curl example above sends the header and names the same revision in both places.
+
+To check that the deployment also serves 2025-11-25 clients, send an `initialize` request:
+
+```bash
+curl -s -X POST https://mcp.example.com/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'X-API-ID: <id>' -H 'X-API-KEY: <key>' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{
+        "protocolVersion":"2025-11-25","capabilities":{},
+        "clientInfo":{"name":"probe","version":"1.0.0"}}}'
+```
+
+The server answers with an event stream. Its result contains `"protocolVersion":"2025-11-25"`.
 
 ## Reduce the tool surface (recommended)
 
@@ -328,7 +351,7 @@ For example:
 https://horizon.example.com/mcp
 ```
 
-The endpoint accepts `POST` only. Any other HTTP method gets a `405` response with an `Allow: POST` header.
+The endpoint accepts `POST` only. After the Host and Origin checks, the server answers `OPTIONS` (CORS preflight) with `204`, and any other method with `405` and an `Allow: POST` header.
 
 The server accepts one or more methods from `HORIZON_HTTP_AUTH_METHODS`:
 

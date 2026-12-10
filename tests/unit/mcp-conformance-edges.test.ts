@@ -312,7 +312,7 @@ describe('request permits are released on client disconnect', () => {
 describe('stdio transport speaks the stateless 2026-07-28 envelope', () => {
   // These spawn the same entry point users run and talk over its real
   // stdin/stdout pipes; in-memory transports cannot prove the executable's
-  // `legacy: 'reject'` path. Bun loads the Markdown knowledge assets that the
+  // era handling (the 2025-11-25 opening is in mcp-legacy-2025.test.ts). Bun loads the Markdown knowledge assets that the
   // tsx dev runner cannot. Cold starts on a loaded machine are slow, hence
   // the generous timeout and retries.
   function stdioTransport() {
@@ -357,26 +357,6 @@ describe('stdio transport speaks the stateless 2026-07-28 envelope', () => {
         expect(resources.ttlMs).toBe(3_600_000);
         expect(resources.cacheScope).toBe('public');
         expect(resources.resources.length).toBeGreaterThan(0);
-      } finally {
-        await client.close().catch(() => undefined);
-        await transport.close().catch(() => undefined);
-      }
-    },
-  );
-
-  it(
-    'rejects the removed legacy initialize handshake',
-    { timeout: 30000, retry: 2 },
-    async () => {
-      const transport = stdioTransport();
-      const client = new Client(
-        { name: 'stdio-edges-legacy', version: '1.0.0' },
-        { versionNegotiation: { mode: 'legacy' } },
-      );
-      try {
-        await expect(client.connect(transport)).rejects.toThrow(
-          /protocol|version|unsupported/i,
-        );
       } finally {
         await client.close().catch(() => undefined);
         await transport.close().catch(() => undefined);

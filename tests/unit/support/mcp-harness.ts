@@ -103,6 +103,12 @@ export function bodyWithoutClientInfo(
   return body(method, params, metaOver, false);
 }
 
+/** The JSON-RPC message in the first `data:` line of an SSE body. */
+export function sseMessage(text: string): any {
+  const line = text.split('\n').find((l) => l.startsWith('data: '));
+  return JSON.parse(line!.slice('data: '.length));
+}
+
 export function headers(method: string, name?: string): Record<string, string> {
   return {
     'MCP-Protocol-Version': V,
@@ -218,7 +224,7 @@ export function inProcessHarness(options: HarnessOptions = {}): Harness {
     { verifySsl: false, timeout: 30, exportTimeout: 60 },
   );
   const handler = createMcpHandler(() => createSessionServer(client, {}), {
-    legacy: 'reject',
+    legacy: 'stateless',
     onerror: () => {},
   });
   return {
