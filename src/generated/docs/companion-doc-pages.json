@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T16:20:56.146Z",
+  "generatedAt": "2026-12-12T05:07:36.350Z",
   "pageCount": 186,
   "pages": [
     {
@@ -3439,11 +3439,11 @@
       "keywords": ["usage", "html", "horizon", "issuer"]
     },
     {
-      "page_id": "terraform-provider-horizon:0.8.4:certificate",
+      "page_id": "terraform-provider-horizon:0.8.5:certificate",
       "product": "terraform-provider-horizon",
       "kind": "companion",
       "source": "terraform-registry",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "title": "horizon_certificate Resource",
       "section": "resources",
       "slug": "certificate",
@@ -3464,11 +3464,11 @@
       ]
     },
     {
-      "page_id": "terraform-provider-horizon:0.8.4:certificate_trust_chain",
+      "page_id": "terraform-provider-horizon:0.8.5:certificate_trust_chain",
       "product": "terraform-provider-horizon",
       "kind": "companion",
       "source": "terraform-registry",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "title": "horizon_certificate_trust_chain Data Source",
       "section": "data-sources",
       "slug": "certificate_trust_chain",
@@ -3490,11 +3490,11 @@
       ]
     },
     {
-      "page_id": "terraform-provider-horizon:0.8.4:index",
+      "page_id": "terraform-provider-horizon:0.8.5:index",
       "product": "terraform-provider-horizon",
       "kind": "companion",
       "source": "terraform-registry",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "title": "horizon Provider",
       "section": "overview",
       "slug": "index",
@@ -3506,11 +3506,11 @@
       "keywords": ["horizon", "provider", "overview", "index"]
     },
     {
-      "page_id": "terraform-provider-horizon:0.8.4:retrieve_centralized_pkcs12",
+      "page_id": "terraform-provider-horizon:0.8.5:retrieve_centralized_pkcs12",
       "product": "terraform-provider-horizon",
       "kind": "companion",
       "source": "terraform-registry",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "title": "horizon_retrieve_centralized_pkcs12 Ephemeral Resource",
       "section": "ephemeral-resources",
       "slug": "retrieve_centralized_pkcs12",
