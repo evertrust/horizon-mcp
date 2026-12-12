@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T16:19:52.731Z",
+  "generatedAt": "2026-12-12T05:08:41.095Z",
   "products": {
     "horizon": {
       "product": "horizon",
@@ -54,8 +54,8 @@
     },
     "terraform-provider-horizon": {
       "product": "terraform-provider-horizon",
-      "latest": "0.8.4",
-      "versions": ["0.8.4"],
+      "latest": "0.8.5",
+      "versions": ["0.8.5"],
       "defaultPolicy": "latest-indexed",
       "provenance": "Terraform Registry provider metadata"
     },
